@@ -1,0 +1,72 @@
+[gd_scene load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/weapon.gd" id="1_weapon"]
+
+[sub_resource type="StandardMaterial3D" id="Material_pistol"]
+albedo_color = Color(0.19, 0.21, 0.22, 1)
+metallic = 0.32
+roughness = 0.7
+
+[sub_resource type="BoxMesh" id="BoxMesh_slide"]
+material = SubResource("Material_pistol")
+size = Vector3(0.14, 0.12, 0.32)
+
+[sub_resource type="BoxMesh" id="BoxMesh_barrel"]
+material = SubResource("Material_pistol")
+size = Vector3(0.055, 0.055, 0.16)
+
+[sub_resource type="BoxMesh" id="BoxMesh_grip"]
+material = SubResource("Material_pistol")
+size = Vector3(0.11, 0.23, 0.12)
+
+[sub_resource type="SphereMesh" id="SphereMesh_flash"]
+radius = 0.09
+height = 0.18
+
+[sub_resource type="StandardMaterial3D" id="Material_flash"]
+shading_mode = 0
+albedo_color = Color(1, 0.55, 0.12, 1)
+emission_enabled = true
+emission = Color(1, 0.3, 0.04, 1)
+
+[node name="Pistol" type="Node3D"]
+position = Vector3(0.42, 1.18, -0.28)
+script = ExtResource("1_weapon")
+weapon_name = "Sidearm"
+magazine_capacity = 12
+reserve_ammo = 48
+damage = 34
+shots_per_second = 4.0
+reload_duration = 1.1
+effective_range = 85.0
+
+[node name="WeaponModel" type="Node3D" parent="."]
+
+[node name="Slide" type="MeshInstance3D" parent="WeaponModel"]
+mesh = SubResource("BoxMesh_slide")
+
+[node name="Barrel" type="MeshInstance3D" parent="WeaponModel"]
+position = Vector3(0, 0.01, -0.23)
+mesh = SubResource("BoxMesh_barrel")
+
+[node name="Grip" type="MeshInstance3D" parent="WeaponModel"]
+position = Vector3(0, -0.16, 0.08)
+mesh = SubResource("BoxMesh_grip")
+
+[node name="MuzzleFlash" type="Node3D" parent="."]
+position = Vector3(0, 0.01, -0.34)
+
+[node name="FlashMesh" type="MeshInstance3D" parent="MuzzleFlash"]
+mesh = SubResource("SphereMesh_flash")
+surface_material_override/0 = SubResource("Material_flash")
+
+[node name="FlashLight" type="OmniLight3D" parent="MuzzleFlash"]
+light_color = Color(1, 0.54, 0.15, 1)
+light_energy = 1.5
+omni_range = 2.0
+shadow_enabled = false
+
+[node name="ShotAudio" type="AudioStreamPlayer3D" parent="."]
+unit_size = 10.0
+max_distance = 32.0
+max_polyphony = 2
