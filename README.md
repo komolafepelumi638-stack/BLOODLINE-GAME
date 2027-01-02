@@ -19,6 +19,9 @@ Open this folder in Godot 4 and press Play. Keyboard controls: WASD or arrow key
 
 Android export still requires a configured Godot Android export template and Android SDK/JDK.
 
+## Android APK delivery
+The `Android APK` GitHub Actions workflow exports a Godot 4.2.2 ARM64 debug APK, verifies its package ID and signature, and publishes it as the `bloodline-android-debug-apk` workflow artifact. Start it from the repository's Actions tab or push a game/project change to `main`. This APK is debug-signed for testing and is not a Play Store release; a production release needs a private signing key.
+
 ## Android performance target
 The prototype targets 8 GB Android devices with the mobile renderer, a deterministic low-poly terrain mesh, reusable primitive geometry, distance-based visibility culling, disabled real-time environment shadows, a small patrol group, hitscan raycasts, short-lived hit effects and a tiny generated shot sound instead of large audio or texture assets.
 

@@ -1,0 +1,117 @@
+name: Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - "project.godot"
+      - "export_presets.cfg"
+      - "scenes/**"
+      - "scripts/**"
+      - ".github/workflows/android-apk.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  export-android:
+    name: Export debug APK
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Install Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Install Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android build components
+        run: >-
+          sdkmanager "platform-tools" "platforms;android-34"
+          "build-tools;34.0.0" "ndk;23.2.8568313" "cmake;3.10.2"
+
+      - name: Install Godot 4.2.2 and export templates
+        shell: bash
+        run: |
+          set -euo pipefail
+          version="4.2.2"
+          release="https://github.com/godotengine/godot/releases/download/${version}-stable"
+          mkdir -p "$RUNNER_TEMP/godot" "$HOME/.local/share/godot/export_templates/${version}.stable"
+          curl --fail --location --silent --show-error \
+            "$release/Godot_v${version}-stable_linux.x86_64.zip" \
+            -o "$RUNNER_TEMP/godot/godot.zip"
+          unzip -q "$RUNNER_TEMP/godot/godot.zip" -d "$RUNNER_TEMP/godot"
+          install "$RUNNER_TEMP/godot/Godot_v${version}-stable_linux.x86_64" "$RUNNER_TEMP/godot/godot"
+          echo "$RUNNER_TEMP/godot" >> "$GITHUB_PATH"
+          curl --fail --location --silent --show-error \
+            "$release/Godot_v${version}-stable_export_templates.tpz" \
+            -o "$RUNNER_TEMP/godot/templates.tpz"
+          unzip -q "$RUNNER_TEMP/godot/templates.tpz" -d "$RUNNER_TEMP/godot/template-files"
+          cp -R "$RUNNER_TEMP/godot/template-files/templates/." \
+            "$HOME/.local/share/godot/export_templates/${version}.stable/"
+
+      - name: Configure Android debug signing
+        shell: bash
+        run: |
+          set -euo pipefail
+          set -euo pipefail
+          mkdir -p "$HOME/.android" "$HOME/.config/godot"
+          signing_password="$(openssl rand -hex 24)"
+          keytool -genkeypair -noprompt \
+            -keystore "$HOME/.android/debug.keystore" \
+            -storepass "$signing_password" \
+            -alias androiddebugkey \
+            -keypass "$signing_password" \
+            -keyalg RSA \
+            -keysize 2048 \
+            -validity 10000 \
+            -dname "CN=Android Debug,O=Android,C=US"
+          cat > "$HOME/.config/godot/editor_settings-4.tres" <<EOF
+          [gd_resource type="EditorSettings" format=3]
+
+          [resource]
+          config_version = 5
+          export/android/android_sdk_path = "$ANDROID_HOME"
+          export/android/java_sdk_path = "$JAVA_HOME"
+          export/android/debug_keystore = "$HOME/.android/debug.keystore"
+          export/android/debug_keystore_user = "androiddebugkey"
+          export/android/debug_keystore_pass = "$signing_password"
+          EOF
+
+      - name: Parse project and export APK
+        shell: bash
+        run: |
+          set -euo pipefail
+          godot --version
+          godot --headless --editor --path . --quit
+          godot --headless --path . --quit-after 120 2>&1 | tee "$RUNNER_TEMP/godot-game-smoke.log"
+          if grep -E "SCRIPT ERROR|Parse Error|ERROR:" "$RUNNER_TEMP/godot-game-smoke.log"; then
+            echo "Godot reported errors during the headless main-scene smoke test."
+            exit 1
+          fi
+          mkdir -p build
+          godot --headless --path . --export-debug "Android" build/bloodline-debug.apk
+
+      - name: Verify APK package and signature
+        run: |
+          set -euo pipefail
+          test -s build/bloodline-debug.apk
+          "$ANDROID_HOME/build-tools/34.0.0/aapt" dump badging build/bloodline-debug.apk \
+            | grep -F "package: name='com.bloodline.game'"
+          "$ANDROID_HOME/build-tools/34.0.0/apksigner" verify --verbose build/bloodline-debug.apk
+          ls -lh build/bloodline-debug.apk
+
+      - name: Upload installable debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: bloodline-android-debug-apk
+          path: build/bloodline-debug.apk
+          if-no-files-found: error
+          retention-days: 14
