@@ -40,7 +40,7 @@ jobs:
       - name: Install Android build components
         run: >-
           sdkmanager "platform-tools" "platforms;android-34"
-          "build-tools;34.0.0" "ndk;23.2.8568313" "cmake;3.10.2"
+          "build-tools;34.0.0" "ndk;23.2.8568313"
 
       - name: Install Godot 4.2.2 and export templates
         shell: bash
