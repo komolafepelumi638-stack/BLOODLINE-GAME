@@ -1,0 +1,62 @@
+[gd_scene load_steps=7 format=3]
+
+[sub_resource type="StandardMaterial3D" id="Material_bark"]
+albedo_color = Color(0.25, 0.17, 0.1, 1)
+roughness = 1.0
+
+[sub_resource type="StandardMaterial3D" id="Material_leaves"]
+albedo_color = Color(0.16, 0.3, 0.16, 1)
+roughness = 1.0
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_trunk"]
+top_radius = 0.22
+bottom_radius = 0.34
+height = 3.2
+radial_segments = 7
+material = SubResource("Material_bark")
+
+[sub_resource type="SphereMesh" id="SphereMesh_crown"]
+radius = 1.6
+height = 3.2
+radial_segments = 7
+rings = 4
+material = SubResource("Material_leaves")
+
+[sub_resource type="SphereMesh" id="SphereMesh_crown_small"]
+radius = 1.15
+height = 2.3
+radial_segments = 7
+rings = 4
+material = SubResource("Material_leaves")
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_trunk"]
+radius = 0.3
+height = 3.2
+
+[node name="Tree" type="StaticBody3D"]
+collision_layer = 1
+collision_mask = 1
+
+[node name="Trunk" type="MeshInstance3D" parent="."]
+position = Vector3(0, 1.6, 0)
+mesh = SubResource("CylinderMesh_trunk")
+cast_shadow = 0
+
+[node name="Crown" type="MeshInstance3D" parent="."]
+position = Vector3(0, 3.5, 0)
+mesh = SubResource("SphereMesh_crown")
+cast_shadow = 0
+
+[node name="CrownLeft" type="MeshInstance3D" parent="."]
+position = Vector3(-0.9, 3.15, 0.15)
+mesh = SubResource("SphereMesh_crown_small")
+cast_shadow = 0
+
+[node name="CrownRight" type="MeshInstance3D" parent="."]
+position = Vector3(0.85, 3.1, -0.1)
+mesh = SubResource("SphereMesh_crown_small")
+cast_shadow = 0
+
+[node name="TrunkCollision" type="CollisionShape3D" parent="."]
+position = Vector3(0, 1.6, 0)
+shape = SubResource("CapsuleShape3D_trunk")

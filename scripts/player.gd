@@ -104,6 +104,29 @@ func take_damage(amount: int) -> void:
 		_health.take_damage(amount)
 
 
+func apply_pickup(kind: int, amount: int, weapon_index: int) -> bool:
+	if _is_dead or amount <= 0:
+		return false
+
+	match kind:
+		0:
+			var total_added := 0
+			for weapon in _weapons:
+				total_added += weapon.add_reserve_ammo(amount)
+			return total_added > 0
+		1:
+			var previous_health := _health.current_health
+			_health.heal(amount)
+			return _health.current_health > previous_health
+		2:
+			if weapon_index < 0 or weapon_index >= _weapons.size():
+				return false
+			var ammo_added := _weapons[weapon_index].add_reserve_ammo(amount)
+			_select_weapon(weapon_index)
+			return ammo_added > 0
+	return false
+
+
 func _process_combat_input() -> void:
 	if Input.is_action_just_pressed("view_toggle"):
 		_toggle_view()

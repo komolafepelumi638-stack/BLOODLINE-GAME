@@ -1,29 +1,35 @@
-[gd_scene load_steps=14 format=3]
+[gd_scene load_steps=15 format=3]
 
 [ext_resource type="Script" path="res://scripts/player.gd" id="1_player"]
 [ext_resource type="Script" path="res://scripts/hud.gd" id="2_hud"]
-[ext_resource type="PackedScene" path="res://scenes/actors/enemy.tscn" id="3_enemy"]
 [ext_resource type="PackedScene" path="res://scenes/weapons/rifle.tscn" id="4_rifle"]
 [ext_resource type="PackedScene" path="res://scenes/weapons/pistol.tscn" id="5_pistol"]
 [ext_resource type="Script" path="res://scripts/combat/health_component.gd" id="6_health"]
+[ext_resource type="Script" path="res://scenes/world/open_world.gd" id="7_world"]
+[ext_resource type="Script" path="res://scripts/world/mission_controller.gd" id="8_mission"]
+[ext_resource type="Script" path="res://scenes/world/mission_beacon.gd" id="9_beacon"]
+
+[sub_resource type="ProceduralSkyMaterial" id="ProceduralSky_world"]
+sky_top_color = Color(0.16, 0.32, 0.48, 1)
+sky_horizon_color = Color(0.72, 0.76, 0.69, 1)
+ground_bottom_color = Color(0.12, 0.16, 0.12, 1)
+ground_horizon_color = Color(0.43, 0.48, 0.41, 1)
+energy_multiplier = 0.85
+
+[sub_resource type="Sky" id="Sky_world"]
+sky_material = SubResource("ProceduralSky_world")
 
 [sub_resource type="Environment" id="Environment_world"]
-background_mode = 1
-background_color = Color(0.055, 0.075, 0.11, 1)
+background_mode = 2
+background_sky = SubResource("Sky_world")
 ambient_light_source = 3
 ambient_light_color = Color(0.64, 0.72, 0.88, 1)
 ambient_light_energy = 0.65
+fog_enabled = true
+fog_light_color = Color(0.42, 0.52, 0.59, 1)
+fog_density = 0.0018
+fog_sky_affect = 0.0
 tonemap_mode = 2
-
-[sub_resource type="PlaneMesh" id="PlaneMesh_ground"]
-size = Vector2(80, 80)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_ground"]
-size = Vector3(80, 0.2, 80)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ground"]
-albedo_color = Color(0.16, 0.22, 0.2, 1)
-roughness = 1.0
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_player"]
 albedo_color = Color(0.72, 0.2, 0.16, 1)
@@ -46,17 +52,8 @@ environment = SubResource("Environment_world")
 [node name="DirectionalLight" type="DirectionalLight3D" parent="."]
 rotation_degrees = Vector3(-48, -32, 0)
 light_energy = 1.15
-shadow_enabled = true
-
-[node name="Ground" type="StaticBody3D" parent="."]
-position = Vector3(0, -0.1, 0)
-
-[node name="GroundMesh" type="MeshInstance3D" parent="Ground"]
-mesh = SubResource("PlaneMesh_ground")
-surface_material_override/0 = SubResource("StandardMaterial3D_ground")
-
-[node name="GroundCollision" type="CollisionShape3D" parent="Ground"]
-shape = SubResource("BoxShape3D_ground")
+shadow_enabled = false
+directional_shadow_max_distance = 90.0
 
 [node name="Player" type="CharacterBody3D" parent="." groups=["players"]]
 position = Vector3(0, 0.02, 0)
@@ -91,5 +88,12 @@ fov = 70.0
 [node name="HUD" type="CanvasLayer" parent="."]
 script = ExtResource("2_hud")
 
-[node name="Enemy" parent="." instance=ExtResource("3_enemy")]
-position = Vector3(4, 0.02, -9)
+[node name="World" type="Node3D" parent="."]
+script = ExtResource("7_world")
+
+[node name="MissionBeacon" type="Area3D" parent="."]
+position = Vector3(-7, 0, -39)
+script = ExtResource("9_beacon")
+
+[node name="MissionController" type="Node" parent="."]
+script = ExtResource("8_mission")

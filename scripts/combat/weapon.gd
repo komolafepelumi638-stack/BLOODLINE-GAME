@@ -104,6 +104,16 @@ func request_reload() -> void:
 	ammo_changed.emit(current_ammo, reserve_ammo, true)
 
 
+func add_reserve_ammo(amount: int) -> int:
+	if amount <= 0:
+		return 0
+	var previous_ammo := reserve_ammo
+	reserve_ammo = mini(reserve_ammo + amount, 999)
+	if reserve_ammo != previous_ammo:
+		ammo_changed.emit(current_ammo, reserve_ammo, is_reloading)
+	return reserve_ammo - previous_ammo
+
+
 func _raycast_shot() -> void:
 	var viewport_size := _aim_camera.get_viewport().get_visible_rect().size
 	var screen_center := viewport_size * 0.5
